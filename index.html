@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Groundwater Quality Monitoring</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Groundwater Quality Monitoring Using IoT</h1>
+        <p>Real-Time Water Quality Detection System</p>
+    </header>
+    <!-- <select id="area" onchange="refreshData()">
+    <option value="home">Home</option>
+    <option value="industrial">Industrial Area</option>
+    <option value="farming">Farming</option>
+</select> -->
+    <section>
+        <h2>Select Installation Area</h2>
+        <select id="area">
+            <option value="home">Home</option>
+            <option value="industrial">Industrial Area</option>
+            <option value="farming">Farming</option>
+        </select>
+    </section>
+
+    <section>
+        <h2>Water Parameters</h2>
+
+        <div class="box">
+            <h3>pH Value</h3>
+            <p id="ph">7.0</p>
+        </div>
+
+        <div class="box">
+            <h3>Turbidity</h3>
+            <p id="turbidity">2 NTU</p>
+        </div>
+
+        <div class="box">
+            <h3>TDS</h3>
+            <p id="tds">300 mg/L</p>
+        </div>
+
+        <button onclick="refreshData()">Refresh Data</button>
+    </section>
+
+    <section>
+        <h2>Status</h2>
+        <p id="status">Water Quality is Normal</p>
+    </section>
+
+    <footer>
+        <p>IoT Mini Project | Student Project</p>
+    </footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>
