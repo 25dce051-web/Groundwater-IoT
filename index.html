@@ -1,53 +1,57 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Groundwater Quality Monitoring</title>
+    <title>Groundwater Quality Monitoring Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
 <header>
-    <h1>Groundwater Quality Monitoring Using IoT</h1>
-    <p>Real-Time Water Quality Detection System</p>
+    <h1>💧 Groundwater Quality Monitoring</h1>
+    <button id="toggleMode">🌙 Dark Mode</button>
 </header>
 
-<section>
+<section class="controls">
     <h2>Select Installation Area</h2>
-    <select id="area" onchange="refreshData()">
+    <select id="area">
         <option value="home">Home</option>
         <option value="industrial">Industrial Area</option>
         <option value="farming">Farming</option>
     </select>
+    <button onclick="refreshData()">Refresh Data</button>
 </section>
 
-<section>
-    <h2>Water Parameters</h2>
-
-    <div class="box">
+<section class="cards">
+    <div class="card">
         <h3>pH Value</h3>
         <p id="ph">--</p>
     </div>
 
-    <div class="box">
+    <div class="card">
         <h3>Turbidity</h3>
         <p id="turbidity">--</p>
     </div>
 
-    <div class="box">
+    <div class="card">
         <h3>TDS</h3>
         <p id="tds">--</p>
     </div>
-
-    <button onclick="refreshData()">Refresh Data</button>
 </section>
 
-<section>
+<section class="statusSection">
     <h2>Status</h2>
     <p id="status">Waiting for Data...</p>
 </section>
 
+<section class="graphSection">
+    <h2>Live Graph</h2>
+    <canvas id="waterChart"></canvas>
+</section>
+
 <footer>
-    <p>IoT Mini Project | Student Project</p>
+    <p>IoT Mini Project | Groundwater Monitoring System</p>
 </footer>
 
 <script src="script.js"></script>

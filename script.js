@@ -1,3 +1,5 @@
+let chart;
+
 async function refreshData() {
 
     let area = document.getElementById("area").value;
@@ -5,53 +7,44 @@ async function refreshData() {
     let channelID;
     let readAPI;
 
+    // ✅ YOUR REAL CHANNEL DATA
     if (area === "home") {
         channelID = "3264105";
         readAPI = "XTLZIUB4O6MX2I4C";
     }
+
     else if (area === "industrial") {
         channelID = "3272883";
         readAPI = "NAUVB6D2H30QR3NT";
     }
+
     else if (area === "farming") {
         channelID = "3272884";
         readAPI = "B5BHPL3MHRTQBAVA";
     }
 
-    let url = `https://api.thingspeak.com/channels/${channelID}/feeds.json?api_key=${readAPI}&results=1`;
+    let url = `https://api.thingspeak.com/channels/${channelID}/feeds.json?api_key=${readAPI}&results=10`;
 
     try {
-
         let response = await fetch(url);
-
-        if (!response.ok) {
-            throw new Error("Network response not OK");
-        }
-
         let data = await response.json();
 
-        if (!data.feeds || data.feeds.length === 0) {
-            document.getElementById("status").innerText = "No Data Available from ESP32";
-            document.getElementById("status").style.color = "orange";
-            return;
-        }
+        let feeds = data.feeds;
+        let latest = feeds[feeds.length - 1];
 
-        let latest = data.feeds[0];
+        let ph = parseFloat(latest.field1);
+        let turbidity = parseFloat(latest.field2);
+        let tds = parseFloat(latest.field3);
 
-        let ph = parseFloat(latest.field1) || 0;
-        let turbidity = parseFloat(latest.field2) || 0;
-        let tds = parseFloat(latest.field3) || 0;
-
-        document.getElementById("ph").innerText = ph;
-        document.getElementById("turbidity").innerText = turbidity + " NTU";
-        document.getElementById("tds").innerText = tds + " mg/L";
+        document.getElementById("ph").innerText = ph.toFixed(2);
+        document.getElementById("turbidity").innerText = turbidity.toFixed(2) + " NTU";
+        document.getElementById("tds").innerText = tds.toFixed(2) + " mg/L";
 
         checkWaterQuality(area, ph, turbidity, tds);
+        updateChart(feeds);
 
     } catch (error) {
-        console.error("Fetch Error:", error);
-        document.getElementById("status").innerText = "Error Fetching Data";
-        document.getElementById("status").style.color = "red";
+        alert("Error fetching data from ThingSpeak");
     }
 }
 
@@ -61,32 +54,53 @@ function checkWaterQuality(area, ph, turbidity, tds) {
     let safe = true;
 
     if (area === "home") {
-        if (ph < 6.5 || ph > 8.5 || turbidity > 5 || tds > 500) {
-            safe = false;
-        }
+        if (ph < 6.5 || ph > 8.5 || turbidity > 5 || tds > 500) safe = false;
     }
     else if (area === "industrial") {
-        if (ph < 6 || ph > 9 || turbidity > 10 || tds > 1000) {
-            safe = false;
-        }
+        if (ph < 6 || ph > 9 || turbidity > 10 || tds > 1000) safe = false;
     }
     else if (area === "farming") {
-        if (ph < 6 || ph > 8.5 || turbidity > 15 || tds > 1500) {
-            safe = false;
-        }
+        if (ph < 6 || ph > 8.5 || turbidity > 15 || tds > 1500) safe = false;
     }
 
     if (!safe) {
-        status.innerText = "Water Quality is Unsafe!";
+        status.innerText = "⚠ Water Quality is Unsafe!";
         status.style.color = "red";
     } else {
-        status.innerText = "Water Quality is Safe.";
+        status.innerText = "✅ Water Quality is Safe";
         status.style.color = "green";
     }
 }
 
-/* Auto refresh every 20 seconds */
-setInterval(refreshData, 20000);
+function updateChart(feeds) {
 
-/* Load data when page opens */
-window.onload = refreshData;
+    let labels = feeds.map(feed => feed.created_at.substring(11,19));
+    let phData = feeds.map(feed => parseFloat(feed.field1));
+    let turbData = feeds.map(feed => parseFloat(feed.field2));
+    let tdsData = feeds.map(feed => parseFloat(feed.field3));
+
+    if (chart) chart.destroy();
+
+    chart = new Chart(document.getElementById("waterChart"), {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: [
+                { label: "pH", data: phData, borderColor: "blue", fill: false },
+                { label: "Turbidity", data: turbData, borderColor: "orange", fill: false },
+                { label: "TDS", data: tdsData, borderColor: "green", fill: false }
+            ]
+        }
+    });
+}
+
+// 🌙 Dark Mode Toggle
+document.getElementById("toggleMode").addEventListener("click", function () {
+    document.body.classList.toggle("dark");
+});
+
+// 🔄 Auto refresh every 15 seconds
+setInterval(refreshData, 15000);
+
+// Load first time
+refreshData();
